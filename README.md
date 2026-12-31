@@ -11,7 +11,7 @@ My setup for [Homepage](https://gethomepage.dev/), the self-hosted dashboard. Th
 
 ## Screenshots
 
-The numbers, names and dates in these are made up. The posters are real, but only of films and serials that are free to reuse, listed under the credits. They were taken before the UniFi card, the network tile and the Dockhand stacks count were added.
+The numbers, names and dates in these are made up. The posters are real, but only of films and serials that are free to reuse, listed under the credits.
 
 **Home, by day**
 
