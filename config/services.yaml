@@ -1,0 +1,379 @@
+---
+- Servers:
+  - NAS:
+      icon: truenas.svg
+      href: https://nas.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Main server
+      ping: http://{{HOMEPAGE_VAR_NAS_IP}}
+      statusStyle: dot
+      widget:
+        type: truenas
+        version: 2
+        url: "{{HOMEPAGE_VAR_NAS_URL}}"
+        username: "{{HOMEPAGE_VAR_NAS_USERNAME}}"
+        password: "{{HOMEPAGE_VAR_NAS_PASSWORD}}"
+        enablePools: true
+        fields:
+        - alerts
+        highlight:
+          alerts:
+            numeric:
+            - level: danger
+              when: gt
+              value: 0
+  - Backup NAS:
+      icon: truenas.svg
+      href: https://backup-nas.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Backup server
+      ping: http://{{HOMEPAGE_VAR_BACKUP_NAS_IP}}
+      statusStyle: dot
+      widget:
+        type: truenas
+        version: 2
+        url: "{{HOMEPAGE_VAR_BACKUP_NAS_URL}}"
+        username: "{{HOMEPAGE_VAR_BACKUP_NAS_USERNAME}}"
+        password: "{{HOMEPAGE_VAR_BACKUP_NAS_PASSWORD}}"
+        enablePools: true
+        fields:
+        - alerts
+        highlight:
+          alerts:
+            numeric:
+            - level: danger
+              when: gt
+              value: 0
+- Media:
+  - Tautulli:
+      icon: tautulli.svg
+      href: https://tautulli.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Plex activity
+      server: my-server
+      container: tautulli
+      widget:
+        type: tautulli
+        url: http://tautulli:8181
+        key: "{{HOMEPAGE_VAR_TAUTULLI_KEY}}"
+  - Seerr:
+      icon: overseerr.svg
+      href: https://overseerr.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Requests
+      server: my-server
+      container: overseerr
+      widget:
+        type: seerr
+        url: http://overseerr:5055
+        key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
+        fields:
+        - pending
+        - processing
+        highlight:
+          pending:
+            numeric:
+            - level: warn
+              when: gt
+              value: 0
+  - SABnzbd:
+      icon: sabnzbd.svg
+      href: https://sabnzbd.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Usenet downloads
+      server: my-server
+      container: sabnzbd
+      widget:
+        type: sabnzbd
+        url: http://sabnzbd:8080
+        key: "{{HOMEPAGE_VAR_SABNZBD_KEY}}"
+        highlight:
+          queue:
+            numeric:
+            - level: good
+              when: gt
+              value: 0
+  - qBittorrent:
+      icon: qbittorrent.svg
+      href: https://qbittorrent.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Torrent downloads
+      server: my-server
+      container: qbittorrent
+      widget:
+        type: qbittorrent
+        url: https://qbittorrent.{{HOMEPAGE_VAR_DOMAIN}}
+        username: "{{HOMEPAGE_VAR_QBITTORRENT_USERNAME}}"
+        password: "{{HOMEPAGE_VAR_QBITTORRENT_PASSWORD}}"
+        highlight:
+          leech:
+            numeric:
+            - level: good
+              when: gt
+              value: 0
+          seed:
+            numeric:
+            - level: good
+              when: gt
+              value: 0
+  - Sonarr:
+      icon: sonarr.svg
+      href: https://sonarr.{{HOMEPAGE_VAR_DOMAIN}}
+      description: TV shows
+      server: my-server
+      container: sonarr
+      widget:
+        type: sonarr
+        url: http://sonarr:8989
+        key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+        highlight:
+          queued:
+            numeric:
+            - level: good
+              when: gt
+              value: 0
+  - Sonarr4K:
+      icon: sonarr.svg
+      href: https://sonarr4k.{{HOMEPAGE_VAR_DOMAIN}}
+      description: TV shows in 4K
+      server: my-server
+      container: sonarr4k
+      widget:
+        type: sonarr
+        url: http://sonarr4k:8990
+        key: "{{HOMEPAGE_VAR_SONARR4K_KEY}}"
+        highlight:
+          queued:
+            numeric:
+            - level: good
+              when: gt
+              value: 0
+  - Radarr:
+      icon: radarr.svg
+      href: https://radarr.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Movies
+      server: my-server
+      container: radarr
+      widget:
+        type: radarr
+        url: http://radarr:7878
+        key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+        fields:
+        - queued
+        - wanted
+        - movies
+        highlight:
+          queued:
+            numeric:
+            - level: good
+              when: gt
+              value: 0
+  - Radarr4K:
+      icon: radarr.svg
+      href: https://radarr4k.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Movies in 4K
+      server: my-server
+      container: radarr4k
+      widget:
+        type: radarr
+        url: http://radarr4k:7879
+        key: "{{HOMEPAGE_VAR_RADARR4K_KEY}}"
+        fields:
+        - wanted
+        - queued
+        - movies
+        highlight:
+          queued:
+            numeric:
+            - level: good
+              when: gt
+              value: 0
+- Infrastructure:
+  - Dockhand:
+      icon: dockhand.webp
+      href: https://dockhand.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Containers
+      server: my-server
+      container: dockhand
+      widget:
+        type: dockhand
+        url: http://dockhand:3000
+        key: "{{HOMEPAGE_VAR_DOCKHAND_KEY}}"
+        fields:
+        - running
+        - pending_updates
+        highlight:
+          pending_updates:
+            numeric:
+            - level: warn
+              when: gt
+              value: 0
+  - Swag:
+      icon: lsio.png
+      href: https://dashboard.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Reverse proxy
+      server: my-server
+      container: swag
+      widget:
+        type: swagdashboard
+        url: http://swag:81
+        fields:
+        - outdated
+        - banned
+        highlight:
+          banned:
+            numeric:
+            - level: danger
+              when: gt
+              value: 0
+          outdated:
+            numeric:
+            - level: warn
+              when: gt
+              value: 0
+- Media & Home:
+  - Plex:
+      icon: plex.svg
+      href: https://app.plex.tv
+      description: Media server
+      server: my-server
+      container: plex
+      showStats: true
+  - Handbrake:
+      icon: handbrake.svg
+      href: https://handbrake.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Video converter
+      server: my-server
+      container: handbrake
+      showStats: true
+  - Maintainerr:
+      id: hb-maintainerr
+      icon: maintainerr.svg
+      href: https://maintainerr.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Library cleanup
+      server: my-server
+      container: maintainerr
+      showStats: true
+      # uncomment to show how much space a cleanup would free
+      # widget:
+      #   type: maintainerr
+      #   url: http://maintainerr:6246
+      #   fields:
+      #   - movieReclaimable
+      #   - showReclaimable
+      #   - reclaimable
+  - Homebridge:
+      icon: homebridge.svg
+      href: https://homebridge.{{HOMEPAGE_VAR_DOMAIN}}
+      description: HomeKit bridge
+      server: my-server
+      container: homebridge
+      showStats: true
+  - Scrypted:
+      icon: scrypted.png
+      href: https://scrypted.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Cameras
+      server: my-server
+      container: scrypted
+      showStats: true
+- Files:
+  - Filebrowser:
+      icon: filebrowser-quantum.svg
+      href: https://filebrowser.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Web file manager
+      server: my-server
+      container: filebrowser
+      showStats: true
+  - Paperless-NGX:
+      icon: paperless.svg
+      href: https://paperless.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Document archive
+      server: my-server
+      container: paperless
+      showStats: true
+  - Linkwarden:
+      icon: linkwarden.webp
+      href: https://linkwarden.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Saved links
+      server: my-server
+      container: linkwarden
+      showStats: true
+- Network & Access:
+  - Tailscale:
+      icon: tailscale-light.svg
+      href: https://login.tailscale.com/admin/machines
+      description: Private network
+      server: my-server
+      container: tailscale
+      showStats: true
+  - Syncthing:
+      icon: syncthing.svg
+      href: https://{{HOMEPAGE_VAR_NAS_IP}}:8384
+      description: File sync
+      server: my-server
+      container: syncthing
+      showStats: true
+  - Beszel:
+      icon: beszel.svg
+      href: https://beszel.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Server monitoring
+      server: my-server
+      container: beszel
+      showStats: true
+      id: hb-beszel
+      # Feeds the GPU tile in the top bar (custom.js) from the gpu-stats container. custom.css hides it on this card
+      widget:
+        type: customapi
+        url: http://gpu-stats:8080
+        refreshInterval: 60000
+        hide_errors: true
+        mappings:
+          - field: usage
+            label: GPU
+  - Pocket-ID:
+      icon: pocket-id.svg
+      href: https://pocket-id.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Single sign-on
+      server: my-server
+      container: pocket-id
+      showStats: true
+- Maintenance:
+  - NAS IPMI:
+      icon: supermicro.svg
+      href: http://{{HOMEPAGE_VAR_NAS_IPMI_IP}}
+      description: Remote management
+      ping: http://{{HOMEPAGE_VAR_NAS_IPMI_IP}}
+      statusStyle: dot
+  - Server IPMI:
+      icon: supermicro.svg
+      href: http://{{HOMEPAGE_VAR_SERVER_IPMI_IP}}
+      description: Remote management
+      ping: http://{{HOMEPAGE_VAR_SERVER_IPMI_IP}}
+      statusStyle: dot
+  - Server iDRAC:
+      icon: dell.svg
+      href: https://{{HOMEPAGE_VAR_SERVER_IDRAC_IP}}
+      description: Remote management
+      ping: https://{{HOMEPAGE_VAR_SERVER_IDRAC_IP}}
+      statusStyle: dot
+- Release Posters:
+  - Posters:
+      id: hb-cal-posters
+      widget:
+        type: calendar
+        firstDayInWeek: sunday
+        view: monthly
+        maxEvents: 10
+        showTime: true
+        timezone: "{{HOMEPAGE_VAR_TIMEZONE}}"
+        integrations:
+        - type: sonarr
+          service_group: Media
+          service_name: Sonarr
+          baseUrl: https://sonarr.{{HOMEPAGE_VAR_DOMAIN}}
+        - type: sonarr
+          service_group: Media
+          service_name: Sonarr4K
+          baseUrl: https://sonarr4k.{{HOMEPAGE_VAR_DOMAIN}}
+        - type: radarr
+          service_group: Media
+          service_name: Radarr
+          baseUrl: https://radarr.{{HOMEPAGE_VAR_DOMAIN}}
+        - type: radarr
+          service_group: Media
+          service_name: Radarr4K
+          baseUrl: https://radarr4k.{{HOMEPAGE_VAR_DOMAIN}}

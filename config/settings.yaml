@@ -1,0 +1,47 @@
+---
+title: Homepage
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot
+hideVersion: true
+fullWidth: true
+useEqualHeights: true
+target: _blank
+quicklaunch:
+  searchDescriptions: true
+
+layout:
+  Media:
+    tab: Home
+    style: row
+    columns: 4
+  Infrastructure:
+    tab: Home
+    style: row
+    columns: 2
+  Servers:
+    tab: Home
+    style: row
+    columns: 2
+  Media & Home:
+    tab: Apps
+    style: row
+    columns: 5
+  Network & Access:
+    tab: Apps
+    style: row
+    columns: 4
+  Files:
+    tab: Apps
+    style: row
+    columns: 3
+  Maintenance:
+    tab: Apps
+    style: row
+    columns: 3
+  Release Posters:
+    tab: Releases
+    header: false
+    style: row
+    columns: 1

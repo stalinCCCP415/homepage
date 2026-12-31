@@ -1,0 +1,18 @@
+---
+- logo:
+    icon: mdi-shark-fin-#64d2ff
+# CPU, then Temp, then the disks. custom.css names them by position and custom.js adds the GPU and Power rows.
+- resources:
+    cpu: true
+    refresh: 3000
+- resources:
+    cputemp: true
+    tempmin: 25
+    tempmax: 100
+    refresh: 3000
+# Tank, then Optane. custom.css adds the names, so keep this order.
+- resources:
+    disk:
+      - /data
+      - /app/config
+    refresh: 30000

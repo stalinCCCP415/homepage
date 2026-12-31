@@ -1,0 +1,57 @@
+# An example. Homepage has to share a Docker network with the apps in services.yaml to reach them by name.
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    ports:
+      - 3000:3000
+    volumes:
+      - ./config:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Top level only, for the free space figure. Datasets inside are not mounted.
+      - type: bind
+        source: /mnt/tank # your main storage pool
+        target: /data
+        read_only: true
+        bind:
+          recursive: disabled
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - HOMEPAGE_ALLOWED_HOSTS=${HOMEPAGE_ALLOWED_HOSTS}
+
+  # GPU usage and power for the Homepage top bar, read every 3 seconds at http://gpu-stats:8080
+  gpu-stats:
+    image: henrygd/beszel-agent-intel:latest # Alpine with intel_gpu_top. Beszel itself is not run
+    container_name: gpu-stats
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=1m
+      - /var/lib/beszel-agent:size=1m # the image expects this folder; keeps it from making a volume
+    cap_drop: [ALL]
+    cap_add: [PERFMON] # the only extra right intel_gpu_top needs
+    mem_limit: 64m
+    cpus: 0.25
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /tmp/reply <<'END'
+        while read -r line && [ "$${#line}" -gt 1 ]; do :; done
+        printf 'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n'
+        cat /tmp/gpu.json
+        END
+        echo '{}' > /tmp/gpu.json
+        nc -lk -p 8080 -e /bin/sh /tmp/reply &
+        intel_gpu_top -J -s 3000 | awk '
+          /"period":/  { u = 0; p = 0; pp = 0; e = 0 }
+          /"GPU":/     { p = $$2 + 0 }
+          /"Package":/ { pp = $$2 + 0 }
+          /"engines":/ { e = 1 }
+          /"clients":/ { e = 0 }
+          e && /"busy":/ { if ($$2 + 0 > u) u = $$2 + 0 }
+          /^}/ && n++  {
+            printf "{\"usage\":%.1f,\"gpu_watts\":%.1f,\"package_watts\":%.1f,\"time\":%d}\n", u, p, pp, systime() > "/tmp/new"
+            close("/tmp/new"); system("mv /tmp/new /tmp/gpu.json")
+          }'
+

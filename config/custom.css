@@ -1,0 +1,366 @@
+/* Glass look. Inspired by github.com/LionCityGaming/homepage. The parts marked MIT below come from there
+   or follow it closely: see licenses/LionCityGaming-MIT.txt.
+   custom.js sets data-sky on <html> and adds the live pills (#hb-live). */
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --ink: rgba(255, 255, 255, 0.95);
+  --ink2: rgba(235, 240, 255, 0.62);
+  --line: rgba(255, 255, 255, 0.20);
+  --glass: linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03));
+  --glass-hi: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08));
+  --rim: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 0 16px rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.20);
+  --r: 18px;
+  --blue: #0a84ff; --cyan: #64d2ff; --green: #30d158; --amber: #ff9f0a; --red: #ff453a;
+  --cyan-dim: #23749a; --green-dim: #17752f; /* prepared by Plex but not played yet */
+}
+html, body, button, input { font-family: var(--font) !important; letter-spacing: 0; }
+
+/* ---------- wallpaper: one set of colour fields for each time of day ---------- */
+html { background: #070b16; }
+body, #__next, #page_wrapper, #inner_wrapper { background: transparent !important; }
+#hb-sky, #hb-sky i { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+#hb-sky i { inset: -10%; opacity: 0; transition: opacity 6s ease; }
+#hb-sky .night { background:
+  radial-gradient(60% 70% at 15% 10%, #17407c 0%, transparent 70%),
+  radial-gradient(60% 70% at 88% 85%, #452a72 0%, transparent 70%),
+  radial-gradient(50% 50% at 60% 40%, #1c2a5c 0%, transparent 75%), #080c1a; }
+#hb-sky .dawn { background:
+  radial-gradient(70% 60% at 80% 95%, #b0566a 0%, transparent 70%),
+  radial-gradient(60% 70% at 15% 10%, #27457f 0%, transparent 70%),
+  radial-gradient(50% 50% at 50% 60%, #6b4378 0%, transparent 75%), #171a38; }
+#hb-sky .day { background:
+  radial-gradient(60% 70% at 12% 8%, #1f6fb8 0%, transparent 70%),
+  radial-gradient(60% 70% at 90% 90%, #1c5f86 0%, transparent 70%),
+  radial-gradient(50% 50% at 65% 30%, #2b5aa3 0%, transparent 75%), #10284a; }
+#hb-sky .dusk { background:
+  radial-gradient(65% 60% at 85% 95%, #a34f3f 0%, transparent 70%),
+  radial-gradient(60% 70% at 12% 8%, #1f3b78 0%, transparent 70%),
+  radial-gradient(55% 55% at 55% 55%, #5d3473 0%, transparent 75%), #121530; }
+html[data-sky="night"] #hb-sky .night, html[data-sky="dawn"] #hb-sky .dawn,
+html[data-sky="day"] #hb-sky .day, html[data-sky="dusk"] #hb-sky .dusk { opacity: 1; }
+#hb-stars { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 6s ease; }
+html[data-sky="night"] #hb-stars { opacity: 0.9; }
+#hb-stars b { position: absolute; border-radius: 50%; background: #fff; }
+/* The wallpaper stays still on purpose: if it moves, the browser has to blur it again behind every card, all the time. */
+
+/* ---------- frosted glass: cards, top bar tiles, live pills and the tab bar ----------
+   Blurs the wallpaper (and its stars) behind them and lets its colour through a bit brighter. The dark night wallpaper
+   takes more of that than the others. Written out in full: some Safari versions ignore a variable in this property. */
+.service-card, #myTab, .hb-pill, .widget-container:has(.information-widget-resource) {
+  -webkit-backdrop-filter: blur(14px) saturate(1.05) brightness(1.25); backdrop-filter: blur(14px) saturate(1.05) brightness(1.25); }
+html[data-sky="night"] :is(.service-card, #myTab, .hb-pill, .widget-container:has(.information-widget-resource)) {
+  -webkit-backdrop-filter: blur(14px) saturate(1.2) brightness(1.45); backdrop-filter: blur(14px) saturate(1.2) brightness(1.45); }
+html .hb-list .hb-pill.hb-pill { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } /* the +N list is frosted itself */
+
+/* ---------- page width ---------- */
+#inner_wrapper > div { max-width: 2000px; }
+
+/* ---------- menu bar ---------- */
+#information-widgets { margin: 18px 32px 0; padding: 0; }
+#widgets-wrap { align-items: center; justify-content: flex-start; gap: 10px; }
+#information-widgets-right { display: none; } /* Homepage's place for a clock and the like, empty here */
+.information-widget-logo .resolved { margin: 0; }
+/* Top left icon: the worm (icons/worm-whole.svg), drawn over the shark fin that widgets.yaml still names.
+   To go back to the shark: delete the background and mask lines below and set both sizes to 36px. */
+.information-widget-logo .resolved > div { width: 46px !important; height: 46px !important;
+  -webkit-mask: none !important; mask: none !important;
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjM5MCAyMSAzNTQgMzU0Ij48ZGVmcz48bWFzayBpZD0idCIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMzgwIiB5PSIwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+PHJlY3QgeD0iMzgwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik02MTIgMTk2IEw2NjggMjIyIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iNzciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvbWFzaz48L2RlZnM+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNiAwKSI+PHBhdGggZD0iTTYxMiAxOTYgTDY2OCAyMjIgQyA3MTIgMjQ0IDcxNiAzMTIgNjQwIDMxMiBMNjA0IDMxMiBDIDUyNCAzMTIgNTIyIDI1MCA1MjIgMjE0IEMgNTIyIDE4MCA1MTIgMTUwIDUwMCAxMzAiIHN0cm9rZT0iI2VhZmZmYiIgc3Ryb2tlLXdpZHRoPSI5MiIvPjxjaXJjbGUgY3g9IjUwNCIgY3k9IjEzMiIgcj0iNjUiIGZpbGw9IiNlYWZmZmIiLz48cGF0aCBkPSJNNjEyIDE5NiBMNjY4IDIyMiBDIDcxMiAyNDQgNzE2IDMxMiA2NDAgMzEyIEw2MDQgMzEyIEMgNTI0IDMxMiA1MjIgMjUwIDUyMiAyMTQgQyA1MjIgMTgwIDUxMiAxNTAgNTAwIDEzMCIgc3Ryb2tlPSIjMGM1YTYyIiBzdHJva2Utd2lkdGg9Ijc4Ii8+PHBhdGggZD0iTTYxMiAxOTYgTDY2OCAyMjIgQyA3MTIgMjQ0IDcxNiAzMTIgNjQwIDMxMiBMNjA0IDMxMiBDIDUyNCAzMTIgNTIyIDI1MCA1MjIgMjE0IEMgNTIyIDE4MCA1MTIgMTUwIDUwMCAxMzAiIHN0cm9rZT0iIzE3YTNhOSIgc3Ryb2tlLXdpZHRoPSI2OCIvPjxwYXRoIGQ9Ik02MTIgMTk2IEw2NjggMjIyIEMgNzEyIDI0NCA3MTYgMzEyIDY0MCAzMTIgTDYwNCAzMTIgQyA1MjQgMzEyIDUyMiAyNTAgNTIyIDIxNCBDIDUyMiAxODAgNTEyIDE1MCA1MDAgMTMwIiBzdHJva2U9IiM4ZmYwZDYiIHN0cm9rZS13aWR0aD0iNjgiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtZGFzaGFycmF5PSIyNyAzOCIgc3Ryb2tlLWRhc2hvZmZzZXQ9Ii0xNiIvPjxjaXJjbGUgY3g9IjUwNCIgY3k9IjEzMiIgcj0iNTgiIGZpbGw9IiMwYzVhNjIiLz48Y2lyY2xlIGN4PSI1MDQiIGN5PSIxMzIiIHI9IjUzIiBmaWxsPSIjMTdhM2E5Ii8+PGNpcmNsZSBjeD0iNTM2IiBjeT0iMTAxIiByPSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMGMzYjQwIiBzdHJva2Utd2lkdGg9IjYiLz48Y2lyY2xlIGN4PSI1MzIiIGN5PSI5OSIgcj0iMTAuNTAwIiBmaWxsPSIjMGMzYjQwIi8+PHBhdGggZD0iTTQ4MCAxNjcgUTUwNiAxODIgNTMwIDE2NSIgc3Ryb2tlPSIjMGMzYjQwIiBzdHJva2Utd2lkdGg9IjkiLz48ZyBtYXNrPSJ1cmwoI3QpIj48cGF0aCBkPSJNNTAwIDExOCBMNjA2IDE5NiIgc3Ryb2tlPSIjMGMzYjQwIiBzdHJva2Utd2lkdGg9IjI4Ii8+PHBhdGggZD0iTTUwMCAxMTggTDYwNiAxOTYiIHN0cm9rZT0iI2M5ODc0NCIgc3Ryb2tlLXdpZHRoPSIxNiIvPjwvZz48Y2lyY2xlIGN4PSI0NjgiIGN5PSI5NCIgcj0iNjIiIGZpbGw9IiNlYWZmZmIiLz48Y2lyY2xlIGN4PSI0NjgiIGN5PSI5NCIgcj0iNDciIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzBjM2I0MCIgc3Ryb2tlLXdpZHRoPSIxNiIvPjxjaXJjbGUgY3g9IjQ2OCIgY3k9Ijk0IiByPSI0OCIgc3Ryb2tlPSIjYzlkM2RjIiBzdHJva2Utd2lkdGg9IjYiLz48Y2lyY2xlIGN4PSI0NzQiIGN5PSI5MSIgcj0iMjMiIGZpbGw9IiMwYzNiNDAiLz48Y2lyY2xlIGN4PSI0ODIiIGN5PSI4MiIgcj0iOCIgZmlsbD0iI2ZmZiIvPjwvZz48L3N2Zz4=") center / contain no-repeat !important; }
+.information-widget-greeting span { font-weight: 700; letter-spacing: -0.01em; color: var(--ink); margin-right: 8px; white-space: nowrap; }
+.widget-container:has(.information-widget-resource), .hb-pill {
+  background: var(--glass); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--rim);
+  height: 46px; padding: 0 12px; display: flex; align-items: center; justify-content: center;
+}
+.widget-container:has(.information-widget-resource) { flex-direction: row-reverse; gap: 10px; flex-wrap: nowrap; }
+.widget-container:has(.information-widget-resource) > div:first-child { flex-wrap: nowrap; }
+.widget-container:has(.information-widget-resource) > div:last-child:not(:first-child) { margin: 0; padding: 0; font-weight: 600; color: var(--ink); }
+.information-widget-resource { padding: 0; margin: 0; }
+.information-widget-resource + .information-widget-resource { margin-left: 16px; }
+.information-widget-resource > div { margin-left: 8px; }
+.information-widget-resource .resource-icon { color: var(--cyan); width: 17px; height: 17px; }
+.information-widget-resource .resource-value { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- live pills ---------- */
+#hb-live { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: nowrap; gap: 10px; justify-content: flex-end; }
+.hb-pill { gap: 9px; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.35; max-width: 260px; text-decoration: none; }
+.hb-pill small { display: block; font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 500; color: var(--ink2); }
+.hb-pill span, .hb-pill small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-pill > div { min-width: 0; }
+.hb-pill > div > span { display: block; }
+.hb-pill::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--c, var(--cyan))); box-shadow: 0 0 10px var(--dot, var(--c, var(--cyan))); }
+.hb-pill.dot-direct { --dot: var(--cyan); --dim: var(--cyan-dim); }
+.hb-pill.dot-transcode { --dot: var(--green); --dim: var(--green-dim); }
+.hb-pill.warn { --c: var(--amber); background: rgba(255, 159, 10, 0.20); border-color: rgba(255, 159, 10, 0.50); }
+.hb-pill.bad { --c: var(--red); background: rgba(255, 69, 58, 0.24); border-color: rgba(255, 69, 58, 0.55); }
+.hb-pill .ring { flex: none; width: 20px; height: 20px; border-radius: 50%;
+  background: conic-gradient(var(--dot, var(--c, var(--cyan))) calc(var(--p) * 1%), var(--dim, transparent) 0 calc(var(--a, 0) * 1%), rgba(255, 255, 255, 0.18) 0);
+  -webkit-mask: radial-gradient(circle, transparent 6.5px, #000 7px); mask: radial-gradient(circle, transparent 6.5px, #000 7px); }
+/* a stream's circle has the same color as its dot; while it is paused, a pause symbol takes the circle's place */
+.hb-pill .ring.paused { border-radius: 0; -webkit-mask: none; mask: none;
+  background: linear-gradient(var(--dot), var(--dot)) 4px 50% / 4px 14px no-repeat, linear-gradient(var(--dot), var(--dot)) 12px 50% / 4px 14px no-repeat; }
+
+/* ---------- tab bar: a glass capsule, the open tab is a brighter lens ---------- */
+#tabs { margin: 16px 32px 0; }
+#myTab { display: flex; background: var(--glass); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--rim); padding: 3px; }
+#myTab li { height: 34px; }
+#myTab button { margin: 0; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--ink2); background: transparent; cursor: pointer; transition: color 0.2s, background 0.2s; }
+#myTab button:hover { color: var(--ink); }
+#myTab button[aria-selected="true"] { color: var(--ink); background: linear-gradient(180deg, rgba(120, 175, 255, 0.42), rgba(70, 130, 230, 0.26)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 2px 10px rgba(0, 0, 0, 0.22); }
+
+/* ---------- sections ---------- */
+#layout-groups, #services { margin: 10px 27px 0; }
+.services-group { padding: 8px 5px 0; }
+.service-group-name { font-size: 15px; font-weight: 600; color: var(--ink2); }
+.services-list { margin-top: 8px; column-gap: 10px; }
+.services-group .overflow-hidden:has(> .services-list) { overflow: visible; }
+
+/* ---------- cards ---------- */
+.service-card { background: var(--glass) !important; border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--rim); margin-bottom: 10px; padding: 7px; color: var(--ink); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s; }
+.service-card.h-\[calc\(100\%-0\.5rem\)\] { height: calc(100% - 10px); }
+.service-card:hover { background: var(--glass-hi) !important; border-color: rgba(255, 255, 255, 0.26); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .service-card:hover { transform: scale(1.012); }
+  .service-card:active { transform: scale(0.99); }
+}
+.service-icon { width: 40px; height: 40px; margin: 2px 0 0 2px; border-radius: 11px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.08)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24); }
+.service-icon img, .service-icon > div { width: 26px !important; height: 26px !important; }
+.service-name { font-size: 14px; font-weight: 600; color: var(--ink); padding: 3px 10px; line-height: 1.3; }
+.service-description { font-size: 12px; font-weight: 400; color: var(--ink2) !important; }
+.service-block { background: transparent !important; margin: 0; padding: 4px 2px; border-radius: 11px; }
+.service-block-value { font-size: 16px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.service-block-label { font-size: 11px; font-weight: 500; text-transform: none; color: var(--ink2); letter-spacing: 0; }
+.service-block[data-highlight-level="good"] { background: rgba(48, 209, 88, 0.20) !important; }
+.service-block[data-highlight-level="warn"] { background: rgba(255, 159, 10, 0.24) !important; }
+.service-block[data-highlight-level="danger"] { background: rgba(255, 69, 58, 0.30) !important; }
+.service-container { gap: 4px; padding-top: 4px; }
+/* pool bars and Plex sessions */
+.service-card .h-5.rounded-md { border-radius: 8px; }
+.service-card .h-5.w-full { background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-top: 5px; height: 22px; color: var(--ink); }
+.service-card .h-5.absolute { background: linear-gradient(90deg, rgba(10, 132, 255, 0.55), rgba(100, 210, 255, 0.45)); height: 22px; }
+/* TrueNAS: amber pool bar from 90% full. Homepage writes the rounded percentage as the bar's width: 90 to 99 start with a 9
+   (but 9% itself doesn't count), and then there is 100. */
+.service:is([data-name="NAS"], [data-name="Backup NAS"]) .h-5.absolute:is([style*="width: 9"]:not([style*="width: 9%"]), [style*="width: 100%"]) {
+  background: linear-gradient(90deg, rgba(255, 159, 10, 0.60), rgba(255, 196, 92, 0.50)); }
+/* Tautulli: green progress while the video is being transcoded. Homepage marks those streams with a solid chip icon, found
+   here by the start of its drawing. With one stream the icon is in the row above the bar, with more it is in the same row. */
+.service[data-name="Tautulli"] .h-5.w-full:has(path[d^="M6.5 6a"]) > .h-5.absolute,
+.service[data-name="Tautulli"] .h-5.w-full:has(path[d^="M6.5 6a"]):not(:has(> .h-5.absolute)) + .h-5.w-full > .h-5.absolute {
+  background: linear-gradient(90deg, rgba(48, 209, 88, 0.55), rgba(120, 230, 150, 0.45)); }
+/* Tautulli: a darker stretch for what Plex has prepared beyond the playback position (custom.js sets data-ahead and --ahead).
+   It lies under the normal bar. Direct play has none. */
+.service[data-name="Tautulli"] .h-5.w-full[data-ahead]:not([data-ahead="0"])::before { content: ""; position: absolute; left: 0; top: 0; height: 22px;
+  width: var(--ahead); border-radius: 8px; background: rgba(14, 88, 165, 0.75); }
+.service[data-name="Tautulli"] .h-5.w-full:has(path[d^="M6.5 6a"])[data-ahead]::before,
+.service[data-name="Tautulli"] .h-5.w-full:has(path[d^="M6.5 6a"]):not(:has(> .h-5.absolute)) + .h-5.w-full[data-ahead]::before {
+  background: rgba(20, 102, 46, 0.65); }
+
+/* status dots: quiet when healthy, visible when something needs you */
+.service-tags { top: 2px; right: 2px; }
+.service-tags .rounded-full { width: 9px; height: 9px; transition: opacity 0.2s; }
+.service-tags .p-4 { padding: 11px; background: transparent; }
+.service-tags .bg-emerald-500 { background: var(--green); opacity: 0.35; }
+.service-card:hover .bg-emerald-500 { opacity: 1; }
+.service-tags .bg-rose-500, .service-tags .bg-orange-400 { box-shadow: 0 0 10px currentColor; }
+
+/* calendar */
+
+/* ---------- search ---------- */
+.fixed.z-20 [class*="md:min-w-"] { background: rgba(28, 32, 48, 0.72); backdrop-filter: blur(28px) saturate(1.5); -webkit-backdrop-filter: blur(28px) saturate(1.5); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--rim), 0 24px 60px rgba(0, 0, 0, 0.45); overflow: hidden; }
+
+#footer { padding: 0 32px 24px; margin-top: 0; }
+#footer svg { opacity: 0.35; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+@media (max-width: 1200px) { #hb-live { order: 8; flex-basis: 100%; justify-content: flex-start; } #hb-live:empty { display: none; } }
+@media (max-width: 640px) {
+  #information-widgets { margin: 12px 14px 0; } #tabs { margin: 12px 14px 0; } #layout-groups, #services { margin: 6px 9px 0; }
+  #widgets-wrap, #hb-live { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* calendar colours */
+.service[id^="hb-cal"] .service-title { display: none; }
+.service[id^="hb-cal"] .service-card { padding: 14px 18px; }
+.service[id^="hb-cal"] [class*="text-red"] { color: #ffb0a6; }
+@media (max-width: 640px) {
+  .widget-container:has(.information-widget-resource) { padding: 0 10px; }
+  .information-widget-resource .resource-value + div { display: none; }
+  .widget-container:has(.information-widget-resource):not(:has(.information-widget-resource + .information-widget-resource)) { flex: 1 1 0; }
+  #hb-live { order: 8; flex: 1 1 auto; max-width: 100%; }
+}
+
+/* fixed widths in the menu bar, so changing numbers never move anything */
+.widget-container:has(.information-widget-resource) { flex: none; }
+.information-widget-resource > div { min-width: 0; width: 86px; flex: none; white-space: nowrap; }
+.information-widget-resource > div > div { flex-wrap: nowrap; }
+@media (max-width: 640px) { .information-widget-resource > div { width: 62px; } }
+
+/* pills on one line; the rest behind +N */
+#hb-live > .hb-pill { flex: 0 1 auto; min-width: 0; max-width: 220px; }
+.hb-more { position: relative; flex: none; }
+.hb-more summary { list-style: none; cursor: pointer; }
+.hb-more summary::-webkit-details-marker { display: none; }
+.hb-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 260px; display: grid; gap: 8px; padding: 10px; border-radius: 18px; background: rgba(28, 32, 48, 0.86); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+.hb-list .hb-pill { justify-content: flex-start; max-width: none; }
+.hb-list .hb-pill .ring { margin-left: auto; }
+@media (max-width: 640px) { #hb-live { flex-wrap: wrap; } #hb-live > .hb-pill { flex: 1 1 140px; } }
+
+/* the monitoring boxes: two readings, one above the other, named here. CPU (with GPU), Temp (with Power), then Tank
+   and Optane, in the order widgets.yaml lists them. No bars: the NAS card shows real disk usage */
+.widget-container:has(.information-widget-resource) > div:first-child { flex-direction: column; justify-content: center; gap: 2px; }
+.resource-usage { display: none; }
+.widget-container:has(.information-widget-resource) .information-widget-resource { margin: 0; }
+.widget-container:has(.information-widget-resource) .resource-icon { width: 13px; height: 13px; }
+.widget-container:has(.information-widget-resource) .information-widget-resource > div { width: 90px; margin-left: 7px; }
+.widget-container:has(.information-widget-resource) .information-widget-resource > div > div:first-child { display: grid; grid-template-columns: 40px 46px; gap: 4px; line-height: 17px; }
+.widget-container:has(.information-widget-resource) .information-widget-resource > div > div:first-child > div { padding: 0; }
+.widget-container:has(.information-widget-resource) .information-widget-resource .resource-value { text-align: right; }
+.widget-container:has(.information-widget-resource) .information-widget-resource .resource-value + div { display: none; }
+.widget-container:has(.information-widget-resource) .information-widget-resource > div > div:first-child::before { content: "CPU"; font-weight: 600; color: var(--ink); }
+.widget-container:has(.information-widget-resource) ~ .widget-container .information-widget-resource > div { width: 124px; }
+.widget-container:has(.information-widget-resource) ~ .widget-container .information-widget-resource > div > div:first-child { grid-template-columns: 40px 80px; }
+.widget-container:has(.information-widget-resource) ~ .widget-container .information-widget-resource > div > div:first-child::before { content: "Temp"; }
+.widget-container:has(.information-widget-resource) ~ .widget-container:has(.information-widget-resource) ~ .widget-container .information-widget-resource > div { width: 136px; }
+.widget-container:has(.information-widget-resource) ~ .widget-container:has(.information-widget-resource) ~ .widget-container .information-widget-resource > div > div:first-child { grid-template-columns: 46px 54px auto; }
+.widget-container:has(.information-widget-resource) ~ .widget-container:has(.information-widget-resource) ~ .widget-container .information-widget-resource .resource-value + div { display: block; }
+.widget-container:has(.information-widget-resource) ~ .widget-container:has(.information-widget-resource) ~ .widget-container .information-widget-resource > div > div:first-child::before { content: "Tank"; }
+.widget-container:has(.information-widget-resource) ~ .widget-container:has(.information-widget-resource) ~ .widget-container .information-widget-resource + .information-widget-resource > div > div:first-child::before { content: "Optane"; }
+@media (max-width: 640px) {
+  .widget-container:has(.information-widget-resource) ~ .widget-container:has(.information-widget-resource) ~ .widget-container .information-widget-resource > div { width: 104px; }
+  .widget-container:has(.information-widget-resource) ~ .widget-container:has(.information-widget-resource) ~ .widget-container .information-widget-resource .resource-value + div { display: none; }
+}
+
+/* keep each figure on one line, a little smaller when a card is narrow */
+.service { container-type: inline-size; }
+.service-block-value { white-space: nowrap; }
+@container (max-width: 270px) { .service-block-value { font-size: 13px; } }
+
+/* ---------- posters under the full-width calendar on the Releases tab ---------- */
+.service[id="hb-cal-posters"] .service-card { transform: none; padding: 16px 20px 20px; }
+.service[id="hb-cal-posters"] .service-card:hover { background: var(--glass) !important; border-color: var(--line); }
+.service[id="hb-cal-posters"] .pb-1 > div.flex-col:last-child { display: none; } /* the built-in list of shows */
+.service[id="hb-cal-posters"] button > span:not(.hb-day) { display: none; }  /* the built-in dots */
+#hb-posters { margin-top: 14px; padding: 16px 4px 0; border-top: 1px solid var(--line); }
+#hb-posters .head { display: flex; align-items: center; gap: 14px; min-height: 24px; margin-bottom: 10px; }
+#hb-posters h3 { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink2); }
+#hb-posters .head button { font-size: 12px; font-weight: 600; color: var(--cyan); cursor: pointer; }
+#hb-posters p { font-size: 13px; color: var(--ink2); margin-top: 6px; }
+#hb-posters .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 14px; }
+.hb-poster { min-width: 0; display: block; color: var(--ink); text-decoration: none; }
+.hb-poster .art { position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; margin-bottom: 8px; background: rgba(255, 255, 255, 0.08); box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(0, 0, 0, 0.28); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s; }
+.hb-poster .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hb-poster .none { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; text-align: center; font-size: 13px; font-weight: 600; color: var(--ink2); }
+.hb-poster .have { position: absolute; font-size: 11px; font-weight: 700; line-height: 20px; border-radius: 10px; color: #fff; }
+.hb-poster .have { top: 8px; right: 8px; width: 20px; text-align: center; background: #1c8f3d; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4); }
+.hb-poster b, .hb-poster small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-poster b { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+.hb-poster small { font-size: 12px; color: var(--ink2); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .hb-poster:hover .art { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4), 0 10px 24px rgba(0, 0, 0, 0.4); } }
+@media (max-width: 640px) {
+  .service[id="hb-cal-posters"] .service-card { padding: 12px 12px 16px; }
+  #hb-posters .row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+  .hb-poster b { font-size: 12.5px; } .hb-poster small { font-size: 11px; white-space: normal; }
+  #myTab button { font-size: 12.5px; line-height: 1.1; }
+}
+.service[id="hb-cal-posters"] .text-gray-500, .service[id="hb-cal-posters"] [class*="text-red-500/40"] { color: rgba(235, 240, 255, 0.38); }
+
+/* the GPU and Power rows that custom.js adds under CPU and Temp, lined up with them */
+.hb-stat { display: grid; grid-template-columns: 20px 40px 50px; align-items: center; font-size: 12px; line-height: 17px; font-weight: 600; color: var(--ink); }
+.hb-stat.power { grid-template-columns: 20px 40px 84px; }
+.hb-stat b { font-weight: 600; }
+.hb-stat span { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hb-stat i { width: 13px; height: 13px; background: var(--cyan); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+.hb-stat.gpu { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4v17M2 6h20v11H2M7 17v3M12 17v3'/%3E%3Ccircle cx='14' cy='11.5' r='2.8'/%3E%3C/svg%3E"); }
+.hb-stat.power { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2 3 14h9l-1 8 10-12h-9z'/%3E%3C/svg%3E"); }
+.service[id="hb-beszel"] .service-card > .service-container { display: none; }
+/* five tiles in a row: smaller numbers on narrow screens, short labels for Maintainerr (the widget's own are too long) */
+@container (max-width: 225px) { .service-container { gap: 0; } .service-block { padding: 4px 0; } .service-block-value { font-size: 11px; letter-spacing: -0.02em; } .service-block-label { font-size: 10px; } }
+.service[id="hb-maintainerr"] .service-card > .service-container .service-block-label { font-size: 0; }
+.service[id="hb-maintainerr"] .service-card > .service-container .service-block-label::after { font-size: 11px; content: "Reclaimable"; }
+.service[id="hb-maintainerr"] .service-card > .service-container .service-block:nth-child(2) .service-block-label::after { content: "Movies"; }
+.service[id="hb-maintainerr"] .service-card > .service-container .service-block:nth-child(3) .service-block-label::after { content: "Shows"; }
+
+
+
+/* ---------- calendar on the Releases tab: day tiles with a colour bar per title ----------
+   custom.js (drawDays) fills the tiles and marks each day in data-hb: today, past, out (other month), picked,
+   spare (a whole week of another month, hidden). */
+.service[id="hb-cal-posters"] .flex-wrap { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.service[id="hb-cal-posters"] .flex-wrap > * { width: auto !important; }
+.service[id="hb-cal-posters"] .flex-wrap > span { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink2); padding: 10px 0 2px; }
+.service[id="hb-cal-posters"] .text-center > .flex-col:first-child button { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.service[id="hb-cal-posters"] .flex-wrap > button[data-hb] { height: 96px; font-size: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.035) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.service[id="hb-cal-posters"] .flex-wrap > button[data-hb]:hover { background: rgba(255, 255, 255, 0.08) !important; }
+.service[id="hb-cal-posters"] .flex-wrap > button[data-hb~="spare"] { display: none; }
+.service[id="hb-cal-posters"] .flex-wrap > button[data-hb~="today"] { box-shadow: 0 0 0 2px var(--cyan), 0 0 22px rgba(100, 210, 255, 0.35); }
+.service[id="hb-cal-posters"] .flex-wrap > button[data-hb~="picked"] { box-shadow: 0 0 0 2px #fff; }
+.hb-day { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; color: var(--ink); }
+[data-hb~="out"] .hb-day { opacity: 0.35; }
+.hb-day .num { position: absolute; top: 6px; left: 8px; min-width: 24px; height: 24px; font-size: 13px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; border-radius: 50%; }
+/* weekend dates (first and last column) in the same soft red Homepage shows while loading */
+.flex-wrap > button:is(:nth-child(7n), :nth-child(7n + 1)) .hb-day .num { color: #ffb0a6; }
+.flex-wrap > button[data-hb~="today"] .hb-day .num { background: var(--cyan); color: #06202c; }
+.hb-day .bars { position: absolute; left: 6px; right: 6px; top: 34px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; text-align: left; }
+.hb-day .bar { display: flex; align-items: center; gap: 4px; font-size: 11px; line-height: 17px; font-weight: 600; padding: 0 6px 0 9px; border-radius: 5px; background: hsl(var(--h) 75% 55% / 0.32); color: hsl(var(--h) 90% 86%); box-shadow: inset 3px 0 0 hsl(var(--h) 80% 62%); }
+.hb-day .bar span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-day .bar.have::after { content: "✓"; flex: none; font-size: 11px; font-weight: 800; color: #fff; } /* downloaded */
+.hb-day .many .bar:nth-child(3) { display: none; }
+.hb-day .rest { font-size: 10.5px; line-height: 14px; color: var(--ink2); padding-left: 3px; }
+[data-hb~="past"] .bars { opacity: 0.6; }
+@media (max-width: 640px) {
+  .service[id="hb-cal-posters"] .flex-wrap { gap: 4px; }
+  .service[id="hb-cal-posters"] .flex-wrap > span { font-size: 9.5px; letter-spacing: 0.04em; }
+  .service[id="hb-cal-posters"] .flex-wrap > button[data-hb] { height: 54px; border-radius: 9px; }
+  .hb-day .num { top: 4px; left: 4px; min-width: 20px; height: 20px; font-size: 12px; line-height: 20px; }
+  .hb-day .bars { top: 28px; left: 5px; right: 5px; }
+  .hb-day .bar, .hb-day .many .bar:nth-child(3) { display: block; height: 6px; font-size: 0; padding: 0; border-radius: 3px; background: hsl(var(--h) 80% 62%); box-shadow: none; }
+  /* too thin for a check mark: a white dot at the end of the bar instead */
+  .hb-day .bar.have { position: relative; }
+  .hb-day .bar.have::after { content: ""; position: absolute; right: 1px; top: 1px; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); }
+  .hb-day .rest { display: none; }
+}
+
+/* ==================== clear smoky glass ====================
+   Everything from here to the end replaces parts of the look above. To go back to the bright frosted glass and the
+   old day and night backgrounds, delete from this line down. */
+/* ---------- smoked clear glass, after LionCityGaming/homepage (MIT) ---------- */
+:root {
+  --smoke: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015) 60%), rgba(28, 28, 30, 0.40);
+  --smoke-hi: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03) 60%), rgba(28, 28, 30, 0.40);
+  --glass: var(--smoke); --glass-hi: var(--smoke-hi);
+  --line: rgba(255, 255, 255, 0.16);
+  --rim: inset 0 1px 0.5px rgba(255, 255, 255, 0.22), inset 0 -0.5px 0 rgba(255, 255, 255, 0.05);
+  --ink2: rgba(235, 235, 245, 0.60);
+}
+/* clear, not frosted (the night rule needs the longer selector) */
+html :is(.service-card, #myTab, .hb-pill, .widget-container:has(.information-widget-resource)),
+html[data-sky="night"] :is(.service-card, #myTab, .hb-pill, .widget-container:has(.information-widget-resource)) {
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (min-resolution: 1.6dppx) { .service-card, #myTab, .hb-pill, .widget-container:has(.information-widget-resource) { border-width: 0.5px; } }
+.service-card:hover { border-color: rgba(255, 255, 255, 0.28); box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.30), inset 0 -0.5px 0 rgba(255, 255, 255, 0.06); }
+.service-icon { border-radius: 10px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.07) 55%, rgba(255, 255, 255, 0.05)); box-shadow: none; }
+
+/* top bar tiles: taller, more air, tinted text on warnings */
+@media (min-width: 1201px) {
+  .widget-container:has(.information-widget-resource), #hb-live > .hb-pill, .hb-more > .hb-pill { height: 58px; padding: 0 16px; }
+  #widgets-wrap { gap: 16px; } #hb-live { gap: 14px; }
+  .information-widget-logo .resolved > div { width: 58px !important; height: 58px !important; }
+  #hb-live .hb-pill { font-size: 14px; } #hb-live .hb-pill small { font-size: 12px; }
+}
+.hb-pill.warn { background: rgba(255, 159, 10, 0.22); border-color: rgba(255, 159, 10, 0.55); color: #ffd28a; }
+.hb-pill.bad { background: rgba(255, 69, 58, 0.24); border-color: rgba(255, 69, 58, 0.60); color: #ffb3ad; }
+.hb-pill:is(.warn, .bad) small { color: inherit; opacity: 0.7; }
+
+/* navigation bar: the open tab is a clear lens that glides */
+#myTab { position: relative; }
+#myTab li { position: relative; z-index: 1; }
+#myTab button, #myTab button[aria-selected="true"] { color: #fff; background: transparent; box-shadow: none; }
+#myTab::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 999px; pointer-events: none; box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.07) 55%, rgba(255, 255, 255, 0.12));
+  -webkit-backdrop-filter: blur(4px) saturate(1.8) brightness(1.18); backdrop-filter: blur(4px) saturate(1.8) brightness(1.18);
+  border: 0.5px solid rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.55), inset 0 -1px 1px rgba(255, 255, 255, 0.14), inset 0 0 14px rgba(255, 255, 255, 0.07), 0 6px 16px rgba(0, 0, 0, 0.28);
+  transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1); }
+#myTab:has(li:nth-child(2) [aria-selected="true"])::before { transform: translateX(100%); }
+#myTab:has(li:nth-child(3) [aria-selected="true"])::before { transform: translateX(200%); }
+/* day and night backgrounds from LionCityGaming/homepage (MIT); dawn and dusk stay as they are */
+#hb-sky .night { background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIHZpZXdCb3g9IjAgMCAxOTIwIDEwODAiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIHNsaWNlIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImcwIiBjeD0iMTQlIiBjeT0iOCUiIHI9IjY1JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWUzYThhIiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiMxZTNhOGEiIHN0b3Atb3BhY2l0eT0iMC4yNDgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZTNhOGEiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJnMSIgY3g9Ijg4JSIgY3k9Ijk0JSIgcj0iNjIlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1ZTVjZTYiIHN0b3Atb3BhY2l0eT0iMC40Ii8+PHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjNWU1Y2U2IiBzdG9wLW9wYWNpdHk9IjAuMTgwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNWU1Y2U2IiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBpZD0iZzIiIGN4PSI3NSUiIGN5PSIxNSUiIHI9IjQwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMGE4NGZmIiBzdG9wLW9wYWNpdHk9IjAuMTgiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiMwYTg0ZmYiIHN0b3Atb3BhY2l0eT0iMC4wODEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYTg0ZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJnMyIgY3g9IjMwJSIgY3k9IjEwMCUiIHI9IjQ1JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYmY1YWYyIiBzdG9wLW9wYWNpdHk9IjAuMTYiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiNiZjVhZjIiIHN0b3Atb3BhY2l0eT0iMC4wNzIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiZjVhZjIiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIGZpbGw9IiMwNTA2MGQiLz48cmVjdCB3aWR0aD0iMTkyMCIgaGVpZ2h0PSIxMDgwIiBmaWxsPSJ1cmwoI2cwKSIvPjxyZWN0IHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIGZpbGw9InVybCgjZzEpIi8+PHJlY3Qgd2lkdGg9IjE5MjAiIGhlaWdodD0iMTA4MCIgZmlsbD0idXJsKCNnMikiLz48cmVjdCB3aWR0aD0iMTkyMCIgaGVpZ2h0PSIxMDgwIiBmaWxsPSJ1cmwoI2czKSIvPjwvc3ZnPg==") center / cover no-repeat; }
+#hb-sky .day { background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIHZpZXdCb3g9IjAgMCAxOTIwIDEwODAiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIHNsaWNlIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImcwIiBjeD0iMTIlIiBjeT0iOCUiIHI9IjYyJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMGE4NGZmIiBzdG9wLW9wYWNpdHk9IjAuNjIiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiMwYTg0ZmYiIHN0b3Atb3BhY2l0eT0iMC4yNzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYTg0ZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJnMSIgY3g9IjkwJSIgY3k9IjkyJSIgcj0iNjIlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNiZjVhZjIiIHN0b3Atb3BhY2l0eT0iMC41MiIvPjxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iI2JmNWFmMiIgc3RvcC1vcGFjaXR5PSIwLjIzNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2JmNWFmMiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImcyIiBjeD0iNzglIiBjeT0iMTIlIiByPSI0MiUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzY0ZDJmZiIgc3RvcC1vcGFjaXR5PSIwLjMiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiM2NGQyZmYiIHN0b3Atb3BhY2l0eT0iMC4xMzUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM2NGQyZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJnMyIgY3g9IjI4JSIgY3k9IjEwMCUiIHI9IjQ4JSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmYzNzVmIiBzdG9wLW9wYWNpdHk9IjAuMjIiLz48c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiNmZjM3NWYiIHN0b3Atb3BhY2l0eT0iMC4wOTkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjM3NWYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJnNCIgY3g9IjU1JSIgY3k9IjU1JSIgcj0iNTUlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1ZTVjZTYiIHN0b3Atb3BhY2l0eT0iMC4zNSIvPjxzdG9wIG9mZnNldD0iMC41NSIgc3RvcC1jb2xvcj0iIzVlNWNlNiIgc3RvcC1vcGFjaXR5PSIwLjE1OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzVlNWNlNiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjE5MjAiIGhlaWdodD0iMTA4MCIgZmlsbD0iIzBhMGQxYyIvPjxyZWN0IHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIGZpbGw9InVybCgjZzApIi8+PHJlY3Qgd2lkdGg9IjE5MjAiIGhlaWdodD0iMTA4MCIgZmlsbD0idXJsKCNnMSkiLz48cmVjdCB3aWR0aD0iMTkyMCIgaGVpZ2h0PSIxMDgwIiBmaWxsPSJ1cmwoI2cyKSIvPjxyZWN0IHdpZHRoPSIxOTIwIiBoZWlnaHQ9IjEwODAiIGZpbGw9InVybCgjZzMpIi8+PHJlY3Qgd2lkdGg9IjE5MjAiIGhlaWdodD0iMTA4MCIgZmlsbD0idXJsKCNnNCkiLz48L3N2Zz4=") center / cover no-repeat; }
