@@ -1,7 +1,7 @@
 /* Time-of-day wallpaper, and live pills in the menu bar.
    Everything is read through Homepage's own API, so no keys reach the browser.
    Address options: ?sky=night|dawn|day|dusk   ?live=demo|0
-   Tiles are found by their names in services.yaml: NAS, Backup NAS, Tautulli, Seerr, SABnzbd, qBittorrent, Dockhand, Beszel. */
+   Tiles are found by their names in services.yaml: NAS, Backup NAS, Tautulli, Seerr, SABnzbd, qBittorrent, UniFi, Dockhand, Beszel. */
 (() => {
   if (window.__hbGlass) return;
   window.__hbGlass = true;
@@ -37,6 +37,36 @@
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, fresh];
     if (used) used.disabled = true;
   };
+
+  /* ---------- UniFi card: Download and Upload turn amber above 2 Gbit/s ----------
+     Homepage rounds these to whole Gbit/s before its own highlight rules see them, so this looks at the exact figures
+     in the answers the card already gets. The card's first answer can come before this script is ready: then it asks
+     once itself, but only if the card shows Gbit/s. */
+  const FAST = 2e9; // bits per second
+  let wan, seenWan = false;
+  const shadeWan = () => {
+    const blocks = document.querySelectorAll('.service[data-name="UniFi"] .service-card > .service-container .service-block');
+    if (!seenWan && [...blocks].some((b) => b.textContent.includes("Gbit"))) {
+      seenWan = true;
+      window.fetch("/api/services/proxy?group=Infrastructure&index=0&service=UniFi").catch(() => {});
+    }
+    [wan?.["rx_bytes-r"], wan?.["tx_bytes-r"]].forEach((bytes, i) => {
+      if (!blocks[i]) return;
+      if (bytes * 8 > FAST) blocks[i].dataset.highlightLevel = "warn";
+      else delete blocks[i].dataset.highlightLevel;
+    });
+  };
+  const pageFetch = window.fetch;
+  window.fetch = (...args) => {
+    const answer = pageFetch.apply(window, args);
+    if (/\/services\/proxy\?.*service=UniFi(&|$)/.test(String(args[0]?.url ?? args[0]))) {
+      seenWan = true;
+      answer.then((r) => r.clone().json()).then((d) => { wan = d.data[0].health.find((h) => h.subsystem === "wan"); })
+        .catch(() => { wan = undefined; }).then(shadeWan);
+    }
+    return answer;
+  };
+  setInterval(shadeWan, 2000); // when the tab is opened again
 
   /* ---------- wallpaper ---------- */
   const skyNow = () => {
@@ -495,21 +525,27 @@
     setTimeout(posters, 60);
   }, true);
 
-  /* ---------- GPU row under CPU, and Power row under Temp ----------
-     The server's overall GPU usage, then GPU power / package power (the whole processor chip) in watts.
+  /* ---------- GPU row under CPU, Power row under Temp, and the network tile left of the disks ----------
+     The server's overall GPU usage, then GPU power / package power (the whole processor chip) in watts, then what
+     the server's network port receives and sends (local traffic included).
      The gpu-stats container takes a reading every 3 seconds. Its address is set on the Beszel tile in services.yaml. */
-  let gpuRow, powerRow;
+  let gpuRow, powerRow, netTile;
   const placeGpu = () => {
     const boxes = [...document.querySelectorAll("#widgets-wrap .widget-container")].filter((b) => b.querySelector(".information-widget-resource"));
     [gpuRow, powerRow].forEach((row, i) => {
       const box = boxes[i]?.firstElementChild;
       if (box && row.parentNode !== box) box.append(row);
     });
+    if (boxes[2] && netTile.nextSibling !== boxes[2]) boxes[2].before(netTile);
+  };
+  const speed = (bps) => {
+    const [n, unit] = bps >= 999.5e6 ? [bps / 1e9, "Gbps"] : bps >= 999.5e3 ? [bps / 1e6, "Mbps"] : [bps / 1e3, "kbps"];
+    return `${n.toFixed(unit !== "kbps" && n < 99.95 ? 1 : 0)} ${unit}`;
   };
   let gpuTime, gpuSeen = 0; // the last reading's own time, and when this page first saw it
   const readGpu = async () => {
     if (document.hidden) return;
-    let use = "–", power = "–"; // no answer, or the readings have stopped
+    let use = "–", power = "–", down = "–", up = "–"; // no answer, or the readings have stopped
     try {
       const x = tile("Beszel");
       const g = await json(`/api/services/proxy?${new URLSearchParams({ group: x.group, service: x.name, index: 0 })}`);
@@ -517,17 +553,21 @@
       if (g.time && Date.now() - gpuSeen < 15000) {
         use = `${Math.round(g.usage)}%`;
         power = `${g.gpu_watts.toFixed(1)}/${g.package_watts.toFixed(1)} W`;
+        down = speed(g.down_bps); up = speed(g.up_bps);
       }
     } catch (e) { /* shown as – */ }
     gpuRow.lastChild.textContent = use; powerRow.lastChild.textContent = power;
+    netTile.firstChild.lastChild.textContent = down; netTile.lastChild.lastChild.textContent = up;
   };
   const startGpu = () => {
-    [gpuRow, powerRow] = [["gpu", "GPU"], ["power", "Power"]].map(([icon, name]) => {
+    let downRow, upRow;
+    [gpuRow, powerRow, downRow, upRow] = [["gpu", "GPU"], ["power", "Power"], ["net down", "Down"], ["net up", "Up"]].map(([icon, name]) => {
       const row = el("div", `hb-stat ${icon}`);
       row.append(el("i"), el("b", "", name), el("span", "", "–"));
       return row;
     });
     powerRow.title = "GPU / whole processor chip";
+    netTile = el("div", "hb-net"); netTile.title = "The server's network port"; netTile.append(downRow, upRow);
     placeGpu(); readGpu();
     setInterval(placeGpu, 2000); setInterval(readGpu, 3000);
     document.addEventListener("visibilitychange", () => { gpuSeen = Date.now(); readGpu(); });

@@ -19,13 +19,17 @@ services:
     env_file: .env
     environment:
       - HOMEPAGE_ALLOWED_HOSTS=${HOMEPAGE_ALLOWED_HOSTS}
+      - LOG_TARGETS=stdout
 
-  # GPU usage and power for the Homepage top bar, read every 3 seconds at http://gpu-stats:8080
+  # GPU usage, power and network speed for the Homepage top bar, read every 3 seconds at http://gpu-stats:8080
   gpu-stats:
     image: henrygd/beszel-agent-intel:latest # Alpine with intel_gpu_top. Beszel itself is not run
     container_name: gpu-stats
     restart: unless-stopped
     read_only: true
+    volumes:
+      # Traffic counters of the network port, set as NETWORK_PORT in .env
+      - /sys/class/net/${NETWORK_PORT}/statistics:/net:ro
     tmpfs:
       - /tmp:size=1m
       - /var/lib/beszel-agent:size=1m # the image expects this folder; keeps it from making a volume
@@ -44,14 +48,17 @@ services:
         echo '{}' > /tmp/gpu.json
         nc -lk -p 8080 -e /bin/sh /tmp/reply &
         intel_gpu_top -J -s 3000 | awk '
-          /"period":/  { u = 0; p = 0; pp = 0; e = 0 }
+          function count(f,  v) { getline v < f; close(f); return v + 0 }
+          /"period":/  { u = 0; p = 0; pp = 0; e = 0; ms = 0 }
+          /"duration":/ && !ms { ms = $$2 + 0 }
           /"GPU":/     { p = $$2 + 0 }
           /"Package":/ { pp = $$2 + 0 }
           /"engines":/ { e = 1 }
           /"clients":/ { e = 0 }
           e && /"busy":/ { if ($$2 + 0 > u) u = $$2 + 0 }
-          /^}/ && n++  {
-            printf "{\"usage\":%.1f,\"gpu_watts\":%.1f,\"package_watts\":%.1f,\"time\":%d}\n", u, p, pp, systime() > "/tmp/new"
+          /^}/ { rx0 = rx; tx0 = tx; rx = count("/net/rx_bytes"); tx = count("/net/tx_bytes") }
+          /^}/ && n++ && ms > 0 {
+            printf "{\"usage\":%.1f,\"gpu_watts\":%.1f,\"package_watts\":%.1f,\"down_bps\":%.0f,\"up_bps\":%.0f,\"time\":%d}\n", u, p, pp, (rx - rx0) * 8000 / ms, (tx - tx0) * 8000 / ms, systime() > "/tmp/new"
             close("/tmp/new"); system("mv /tmp/new /tmp/gpu.json")
           }'
 

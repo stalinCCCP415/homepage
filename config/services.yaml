@@ -10,8 +10,7 @@
         type: truenas
         version: 2
         url: "{{HOMEPAGE_VAR_NAS_URL}}"
-        username: "{{HOMEPAGE_VAR_NAS_USERNAME}}"
-        password: "{{HOMEPAGE_VAR_NAS_PASSWORD}}"
+        key: "{{HOMEPAGE_VAR_NAS_KEY}}"
         enablePools: true
         fields:
         - alerts
@@ -31,8 +30,7 @@
         type: truenas
         version: 2
         url: "{{HOMEPAGE_VAR_BACKUP_NAS_URL}}"
-        username: "{{HOMEPAGE_VAR_BACKUP_NAS_USERNAME}}"
-        password: "{{HOMEPAGE_VAR_BACKUP_NAS_PASSWORD}}"
+        key: "{{HOMEPAGE_VAR_BACKUP_NAS_KEY}}"
         enablePools: true
         fields:
         - alerts
@@ -183,25 +181,42 @@
               when: gt
               value: 0
 - Infrastructure:
-  - Dockhand:
-      icon: dockhand.webp
-      href: https://dockhand.{{HOMEPAGE_VAR_DOMAIN}}
-      description: Containers
-      server: my-server
-      container: dockhand
+  - UniFi:
+      icon: unifi.svg
+      href: https://unifi.ui.com
+      description: Network
+      ping: http://{{HOMEPAGE_VAR_UNIFI_IP}}
+      statusStyle: dot
+      # Whole-house internet use. The console has new figures about every 20 seconds. Its list always comes in the
+      # same order: 1 is the internet connection. The key comes from .env
       widget:
-        type: dockhand
-        url: http://dockhand:3000
-        key: "{{HOMEPAGE_VAR_DOCKHAND_KEY}}"
-        fields:
-        - running
-        - pending_updates
+        type: customapi
+        url: https://{{HOMEPAGE_VAR_UNIFI_IP}}/proxy/network/api/stat/sites
+        refreshInterval: 15000
+        headers:
+          X-API-KEY: "{{HOMEPAGE_VAR_UNIFI_KEY}}"
+        mappings:
+        - field: data.0.health.1.rx_bytes-r
+          label: Download
+          format: bitrate
+          scale: 8
+        - field: data.0.health.1.tx_bytes-r
+          label: Upload
+          format: bitrate
+          scale: 8
+        - field: data.0.health.1.uptime_stats.WAN.alerting_monitors.0.latency_average # ping.ui.com
+          label: Latency
+          suffix: ms
+        # Download and Upload turn amber above 2 Gbit/s in custom.js, because the text here is rounded
         highlight:
-          pending_updates:
+          Latency:
             numeric:
+            - level: danger
+              when: gt
+              value: 10
             - level: warn
               when: gt
-              value: 0
+              value: 5
   - Swag:
       icon: lsio.png
       href: https://dashboard.{{HOMEPAGE_VAR_DOMAIN}}
@@ -221,6 +236,26 @@
               when: gt
               value: 0
           outdated:
+            numeric:
+            - level: warn
+              when: gt
+              value: 0
+  - Dockhand:
+      icon: dockhand.webp
+      href: https://dockhand.{{HOMEPAGE_VAR_DOMAIN}}
+      description: Containers
+      server: my-server
+      container: dockhand
+      widget:
+        type: dockhand
+        url: http://dockhand:3000
+        key: "{{HOMEPAGE_VAR_DOCKHAND_KEY}}"
+        fields: # custom.css puts Stacks first, Homepage always draws it last
+        - stacks
+        - running
+        - pending_updates
+        highlight:
+          pending_updates:
             numeric:
             - level: warn
               when: gt

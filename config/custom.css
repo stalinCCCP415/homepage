@@ -46,9 +46,9 @@ html[data-sky="night"] #hb-stars { opacity: 0.9; }
 /* ---------- frosted glass: cards, top bar tiles, live pills and the tab bar ----------
    Blurs the wallpaper (and its stars) behind them and lets its colour through a bit brighter. The dark night wallpaper
    takes more of that than the others. Written out in full: some Safari versions ignore a variable in this property. */
-.service-card, #myTab, .hb-pill, .widget-container:has(.information-widget-resource) {
+.service-card, #myTab, .hb-pill, .hb-net, .widget-container:has(.information-widget-resource) {
   -webkit-backdrop-filter: blur(14px) saturate(1.05) brightness(1.25); backdrop-filter: blur(14px) saturate(1.05) brightness(1.25); }
-html[data-sky="night"] :is(.service-card, #myTab, .hb-pill, .widget-container:has(.information-widget-resource)) {
+html[data-sky="night"] :is(.service-card, #myTab, .hb-pill, .hb-net, .widget-container:has(.information-widget-resource)) {
   -webkit-backdrop-filter: blur(14px) saturate(1.2) brightness(1.45); backdrop-filter: blur(14px) saturate(1.2) brightness(1.45); }
 html .hb-list .hb-pill.hb-pill { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } /* the +N list is frosted itself */
 
@@ -66,7 +66,7 @@ html .hb-list .hb-pill.hb-pill { -webkit-backdrop-filter: none !important; backd
   -webkit-mask: none !important; mask: none !important;
   background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjM5MCAyMSAzNTQgMzU0Ij48ZGVmcz48bWFzayBpZD0idCIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMzgwIiB5PSIwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+PHJlY3QgeD0iMzgwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik02MTIgMTk2IEw2NjggMjIyIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iNzciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvbWFzaz48L2RlZnM+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNiAwKSI+PHBhdGggZD0iTTYxMiAxOTYgTDY2OCAyMjIgQyA3MTIgMjQ0IDcxNiAzMTIgNjQwIDMxMiBMNjA0IDMxMiBDIDUyNCAzMTIgNTIyIDI1MCA1MjIgMjE0IEMgNTIyIDE4MCA1MTIgMTUwIDUwMCAxMzAiIHN0cm9rZT0iI2VhZmZmYiIgc3Ryb2tlLXdpZHRoPSI5MiIvPjxjaXJjbGUgY3g9IjUwNCIgY3k9IjEzMiIgcj0iNjUiIGZpbGw9IiNlYWZmZmIiLz48cGF0aCBkPSJNNjEyIDE5NiBMNjY4IDIyMiBDIDcxMiAyNDQgNzE2IDMxMiA2NDAgMzEyIEw2MDQgMzEyIEMgNTI0IDMxMiA1MjIgMjUwIDUyMiAyMTQgQyA1MjIgMTgwIDUxMiAxNTAgNTAwIDEzMCIgc3Ryb2tlPSIjMGM1YTYyIiBzdHJva2Utd2lkdGg9Ijc4Ii8+PHBhdGggZD0iTTYxMiAxOTYgTDY2OCAyMjIgQyA3MTIgMjQ0IDcxNiAzMTIgNjQwIDMxMiBMNjA0IDMxMiBDIDUyNCAzMTIgNTIyIDI1MCA1MjIgMjE0IEMgNTIyIDE4MCA1MTIgMTUwIDUwMCAxMzAiIHN0cm9rZT0iIzE3YTNhOSIgc3Ryb2tlLXdpZHRoPSI2OCIvPjxwYXRoIGQ9Ik02MTIgMTk2IEw2NjggMjIyIEMgNzEyIDI0NCA3MTYgMzEyIDY0MCAzMTIgTDYwNCAzMTIgQyA1MjQgMzEyIDUyMiAyNTAgNTIyIDIxNCBDIDUyMiAxODAgNTEyIDE1MCA1MDAgMTMwIiBzdHJva2U9IiM4ZmYwZDYiIHN0cm9rZS13aWR0aD0iNjgiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtZGFzaGFycmF5PSIyNyAzOCIgc3Ryb2tlLWRhc2hvZmZzZXQ9Ii0xNiIvPjxjaXJjbGUgY3g9IjUwNCIgY3k9IjEzMiIgcj0iNTgiIGZpbGw9IiMwYzVhNjIiLz48Y2lyY2xlIGN4PSI1MDQiIGN5PSIxMzIiIHI9IjUzIiBmaWxsPSIjMTdhM2E5Ii8+PGNpcmNsZSBjeD0iNTM2IiBjeT0iMTAxIiByPSIyMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMGMzYjQwIiBzdHJva2Utd2lkdGg9IjYiLz48Y2lyY2xlIGN4PSI1MzIiIGN5PSI5OSIgcj0iMTAuNTAwIiBmaWxsPSIjMGMzYjQwIi8+PHBhdGggZD0iTTQ4MCAxNjcgUTUwNiAxODIgNTMwIDE2NSIgc3Ryb2tlPSIjMGMzYjQwIiBzdHJva2Utd2lkdGg9IjkiLz48ZyBtYXNrPSJ1cmwoI3QpIj48cGF0aCBkPSJNNTAwIDExOCBMNjA2IDE5NiIgc3Ryb2tlPSIjMGMzYjQwIiBzdHJva2Utd2lkdGg9IjI4Ii8+PHBhdGggZD0iTTUwMCAxMTggTDYwNiAxOTYiIHN0cm9rZT0iI2M5ODc0NCIgc3Ryb2tlLXdpZHRoPSIxNiIvPjwvZz48Y2lyY2xlIGN4PSI0NjgiIGN5PSI5NCIgcj0iNjIiIGZpbGw9IiNlYWZmZmIiLz48Y2lyY2xlIGN4PSI0NjgiIGN5PSI5NCIgcj0iNDciIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzBjM2I0MCIgc3Ryb2tlLXdpZHRoPSIxNiIvPjxjaXJjbGUgY3g9IjQ2OCIgY3k9Ijk0IiByPSI0OCIgc3Ryb2tlPSIjYzlkM2RjIiBzdHJva2Utd2lkdGg9IjYiLz48Y2lyY2xlIGN4PSI0NzQiIGN5PSI5MSIgcj0iMjMiIGZpbGw9IiMwYzNiNDAiLz48Y2lyY2xlIGN4PSI0ODIiIGN5PSI4MiIgcj0iOCIgZmlsbD0iI2ZmZiIvPjwvZz48L3N2Zz4=") center / contain no-repeat !important; }
 .information-widget-greeting span { font-weight: 700; letter-spacing: -0.01em; color: var(--ink); margin-right: 8px; white-space: nowrap; }
-.widget-container:has(.information-widget-resource), .hb-pill {
+.widget-container:has(.information-widget-resource), .hb-net, .hb-pill {
   background: var(--glass); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--rim);
   height: 46px; padding: 0 12px; display: flex; align-items: center; justify-content: center;
 }
@@ -270,7 +270,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 .hb-stat i { width: 13px; height: 13px; background: var(--cyan); -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
 .hb-stat.gpu { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4v17M2 6h20v11H2M7 17v3M12 17v3'/%3E%3Ccircle cx='14' cy='11.5' r='2.8'/%3E%3C/svg%3E"); }
 .hb-stat.power { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2 3 14h9l-1 8 10-12h-9z'/%3E%3C/svg%3E"); }
+/* the network tile: what the server's network port receives and sends */
+.hb-net { flex: none; flex-direction: column; gap: 2px; }
+.hb-stat.net { grid-template-columns: 20px 40px 66px; }
+.hb-stat.net.down { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M5 13l7 7 7-7'/%3E%3C/svg%3E"); }
+.hb-stat.net.up { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V4M5 11l7-7 7 7'/%3E%3C/svg%3E"); }
 .service[id="hb-beszel"] .service-card > .service-container { display: none; }
+/* Dockhand: Stacks first. Homepage draws Running, Pending Updates, Stacks whatever order services.yaml lists */
+.service[data-name="Dockhand"] .service-card > .service-container .service-block:nth-child(3) { order: -1; }
 /* five tiles in a row: smaller numbers on narrow screens, short labels for Maintainerr (the widget's own are too long) */
 @container (max-width: 225px) { .service-container { gap: 0; } .service-block { padding: 4px 0; } .service-block-value { font-size: 11px; letter-spacing: -0.02em; } .service-block-label { font-size: 10px; } }
 .service[id="hb-maintainerr"] .service-card > .service-container .service-block-label { font-size: 0; }
@@ -331,16 +338,16 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
   --ink2: rgba(235, 235, 245, 0.60);
 }
 /* clear, not frosted (the night rule needs the longer selector) */
-html :is(.service-card, #myTab, .hb-pill, .widget-container:has(.information-widget-resource)),
-html[data-sky="night"] :is(.service-card, #myTab, .hb-pill, .widget-container:has(.information-widget-resource)) {
+html :is(.service-card, #myTab, .hb-pill, .hb-net, .widget-container:has(.information-widget-resource)),
+html[data-sky="night"] :is(.service-card, #myTab, .hb-pill, .hb-net, .widget-container:has(.information-widget-resource)) {
   -webkit-backdrop-filter: none; backdrop-filter: none; }
-@media (min-resolution: 1.6dppx) { .service-card, #myTab, .hb-pill, .widget-container:has(.information-widget-resource) { border-width: 0.5px; } }
+@media (min-resolution: 1.6dppx) { .service-card, #myTab, .hb-pill, .hb-net, .widget-container:has(.information-widget-resource) { border-width: 0.5px; } }
 .service-card:hover { border-color: rgba(255, 255, 255, 0.28); box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.30), inset 0 -0.5px 0 rgba(255, 255, 255, 0.06); }
 .service-icon { border-radius: 10px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.07) 55%, rgba(255, 255, 255, 0.05)); box-shadow: none; }
 
 /* top bar tiles: taller, more air, tinted text on warnings */
 @media (min-width: 1201px) {
-  .widget-container:has(.information-widget-resource), #hb-live > .hb-pill, .hb-more > .hb-pill { height: 58px; padding: 0 16px; }
+  .widget-container:has(.information-widget-resource), .hb-net, #hb-live > .hb-pill, .hb-more > .hb-pill { height: 58px; padding: 0 16px; }
   #widgets-wrap { gap: 16px; } #hb-live { gap: 14px; }
   .information-widget-logo .resolved > div { width: 58px !important; height: 58px !important; }
   #hb-live .hb-pill { font-size: 14px; } #hb-live .hb-pill small { font-size: 12px; }

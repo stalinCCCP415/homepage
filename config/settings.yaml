@@ -19,7 +19,7 @@ layout:
   Infrastructure:
     tab: Home
     style: row
-    columns: 2
+    columns: 3
   Servers:
     tab: Home
     style: row
